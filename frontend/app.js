@@ -35,6 +35,8 @@ createApp({
     });
 
     const isPlaying = ref(false);
+    const showHistory = ref(false);
+    const drawHistory = ref([]);
     let audioContext = null;
     let noiseNode = null;
     let gainNode = null;
@@ -136,16 +138,38 @@ createApp({
       }
     }
 
+    function loadDrawHistory() {
+      const saved = localStorage.getItem('draw_history');
+      if (saved) {
+        drawHistory.value = JSON.parse(saved);
+      }
+    }
+
+    function saveDrawHistory() {
+      localStorage.setItem('draw_history', JSON.stringify(drawHistory.value));
+    }
+
     async function fetchRandomDream() {
       try {
         const data = await apiRequest('/dreams/random');
         randomDream.value = data;
+        const wasPlaying = isPlaying.value;
         if (!isPlaying.value) {
           startWhiteNoise();
           setTimeout(() => {
             stopWhiteNoise();
           }, 12000);
         }
+        const record = {
+          dreamId: data.id,
+          time: new Date().toLocaleString('zh-CN'),
+          whiteNoise: wasPlaying
+        };
+        drawHistory.value.unshift(record);
+        if (drawHistory.value.length > 20) {
+          drawHistory.value = drawHistory.value.slice(0, 20);
+        }
+        saveDrawHistory();
       } catch (e) {
         alert(e.message);
       }
@@ -252,6 +276,7 @@ createApp({
 
     onMounted(() => {
       loadUser();
+      loadDrawHistory();
       if (isLoggedIn.value) {
         loadData();
       }
@@ -276,7 +301,9 @@ createApp({
       selectedYear,
       selectedMonth,
       yearOptions,
-      onMonthChange
+      onMonthChange,
+      showHistory,
+      drawHistory
     };
   }
 }).mount('#app');

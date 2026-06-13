@@ -85,6 +85,27 @@
             <button class="btn-primary btn-large" @click="fetchRandomDream">
               🎲 随机抽取
             </button>
+            <button class="btn-history-toggle" @click="showHistory = !showHistory">
+              {{ showHistory ? '📜 收起历史' : '📜 抽取历史' }}
+              <span v-if="drawHistory.length" class="history-badge">{{ drawHistory.length }}</span>
+            </button>
+            <div v-if="showHistory" class="draw-history">
+              <div v-if="drawHistory.length === 0" class="empty-dream">暂无抽取记录</div>
+              <div v-else class="history-list">
+                <div v-for="(record, index) in drawHistory" :key="index" class="history-item">
+                  <div class="history-main">
+                    <span class="history-index">#{{ drawHistory.length - index }}</span>
+                    <span class="history-dream-id">梦境 #{{ record.dreamId }}</span>
+                  </div>
+                  <div class="history-meta">
+                    <span class="history-time">{{ record.time }}</span>
+                    <span class="history-noise" :class="{ playing: record.whiteNoise }">
+                      {{ record.whiteNoise ? '🔊 有白噪音' : '🔇 无白噪音' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="card">
